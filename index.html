@@ -1,0 +1,1215 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pastel Daily - ToDoカレンダー</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 25px 15px;
+      font-family: "Hiragino Kaku Gothic ProN", "メイリオ", sans-serif;
+      background: linear-gradient(135deg, #fff1f5, #e9f5ff);
+      color: #555;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 25px;
+      background: #fff;
+      border-radius: 25px;
+      box-shadow: 0 8px 25px rgba(120, 130, 160, 0.15);
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      text-align: center;
+      color: #8b83c9;
+      font-size: 28px;
+    }
+
+    /* 経験値・レベル表示 */
+    .player-panel {
+      margin-bottom: 22px;
+      padding: 17px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #e8e4ff, #e0f4ff);
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .level-label {
+      color: #7165b4;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .level-number {
+      color: #6658b5;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    .xp-number {
+      color: #777;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .xp-bar {
+      width: 100%;
+      height: 13px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #fff;
+    }
+
+    .xp-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(90deg, #a99af5, #70c9e8);
+      transition: width 0.4s ease;
+    }
+
+    .xp-message {
+      margin: 10px 0 0;
+      color: #7165b4;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    /* レベルアップ通知 */
+    .level-up-message {
+      display: none;
+      margin: 0 0 18px;
+      padding: 13px;
+      border-radius: 15px;
+      background: #fff4c9;
+      color: #a87919;
+      font-weight: bold;
+      text-align: center;
+      animation: pop 0.4s ease;
+    }
+
+    .level-up-message.show {
+      display: block;
+    }
+
+    @keyframes pop {
+      0% {
+        transform: scale(0.9);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    /* 季節のイラスト */
+    .season-banner {
+      position: relative;
+      min-height: 155px;
+      margin-bottom: 22px;
+      padding: 20px;
+      overflow: hidden;
+      border-radius: 20px;
+      text-align: center;
+      transition: background 0.4s;
+    }
+
+    .season-picture {
+      margin: 5px 0;
+      font-size: 43px;
+      letter-spacing: 8px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .season-title {
+      margin: 8px 0 3px;
+      color: #666;
+      font-size: 19px;
+    }
+
+    .season-caption {
+      margin: 0;
+      color: #777;
+      font-size: 12px;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .january {
+      background: linear-gradient(135deg, #fff1d9, #ffe7e7);
+    }
+
+    .february {
+      background: linear-gradient(135deg, #ffe5ef, #fff1f5);
+    }
+
+    .march {
+      background: linear-gradient(135deg, #ffe4ed, #f5e9ff);
+    }
+
+    .april {
+      background: linear-gradient(135deg, #ffe4ef, #fff2f7);
+    }
+
+    .may {
+      background: linear-gradient(135deg, #dff4ff, #e8f7ff);
+    }
+
+    .june {
+      background: linear-gradient(135deg, #e5edff, #e2f8f4);
+    }
+
+    .july {
+      background: linear-gradient(135deg, #e5e9ff, #e9f5ff);
+    }
+
+    .august {
+      background: linear-gradient(135deg, #fff1bd, #ffe6a8);
+    }
+
+    .september {
+      background: linear-gradient(135deg, #e9e5ff, #fff0dc);
+    }
+
+    .october {
+      background: linear-gradient(135deg, #ffe3c9, #fff0dc);
+    }
+
+    .november {
+      background: linear-gradient(135deg, #f9e1ce, #ffe9d8);
+    }
+
+    .december {
+      background: linear-gradient(135deg, #e0f1ff, #e5f8ed);
+    }
+
+    /* カレンダー */
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+
+    .calendar-header h2 {
+      margin: 0;
+      color: #7770b5;
+      font-size: 20px;
+    }
+
+    .month-button {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: #eeeaff;
+      color: #8277c7;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .month-button:hover {
+      background: #ded8ff;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .weekday {
+      padding: 8px 0;
+      color: #999;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .day {
+      position: relative;
+      min-height: 43px;
+      padding: 8px 2px;
+      border: none;
+      border-radius: 12px;
+      background: #f8f7fc;
+      color: #555;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .day:hover {
+      background: #eeeaff;
+    }
+
+    .day.selected {
+      background: #a99be8;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .day.today {
+      border: 2px solid #b8a9ee;
+    }
+
+    .day.other-month {
+      color: #ccc;
+      background: #fafafa;
+    }
+
+    .day.has-todo::after {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #f4a6bd;
+      content: "";
+      transform: translateX(-50%);
+    }
+
+    .day.selected.has-todo::after {
+      background: #fff;
+    }
+
+    /* 選択日とToDo */
+    .selected-date {
+      margin: 22px 0 12px;
+      color: #7770b5;
+      font-size: 18px;
+    }
+
+    .todo-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .todo-input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px;
+      border: 2px solid #eeeaff;
+      border-radius: 12px;
+      outline: none;
+      font-size: 14px;
+    }
+
+    .todo-input:focus {
+      border-color: #a99be8;
+    }
+
+    .add-button {
+      padding: 0 17px;
+      border: none;
+      border-radius: 12px;
+      background: #a99be8;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .add-button:hover {
+      background: #8e80d0;
+    }
+
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px;
+      border: 1px solid #eeeaf7;
+      border-radius: 13px;
+      background: #fcfbff;
+    }
+
+    .todo-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #9c8cdd;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .todo-text {
+      flex: 1;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+    }
+
+    .todo-item.completed .todo-text {
+      color: #aaa;
+      text-decoration: line-through;
+    }
+
+    .delete-button {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 8px;
+      background: #ffe1e5;
+      color: #d66b7b;
+      cursor: pointer;
+    }
+
+    .delete-button:hover {
+      background: #ffcbd3;
+    }
+
+    .empty-message {
+      padding: 20px 5px;
+      color: #aaa;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* 今日の進捗 */
+    .progress-section {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 15px;
+      background: #f7f5ff;
+    }
+
+    .progress-title {
+      margin: 0 0 10px;
+      color: #7770b5;
+      font-size: 14px;
+    }
+
+    .todo-progress {
+      width: 100%;
+      height: 10px;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #e7e3f5;
+    }
+
+    .todo-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(90deg, #b7a9ed, #8ed5d3);
+      transition: width 0.3s;
+    }
+
+    .progress-count {
+      margin: 8px 0 0;
+      color: #888;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .reward-note {
+      margin-top: 15px;
+      color: #999;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @media (max-width: 400px) {
+      .container {
+        padding: 17px;
+      }
+
+      .season-picture {
+        font-size: 35px;
+      }
+
+      .day {
+        min-height: 39px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>Pastel Daily</h1>
+
+    <!-- レベル・経験値 -->
+    <section class="player-panel" aria-label="レベルと経験値">
+      <div class="player-top">
+        <div>
+          <div class="level-label">YOUR LEVEL</div>
+          <div class="level-number" id="levelNumber">Lv. 1</div>
+        </div>
+
+        <div>
+          <div class="xp-number" id="xpNumber">0 / 100 XP</div>
+          <div class="xp-number" id="totalXp">累計 0 XP</div>
+        </div>
+      </div>
+
+      <div
+        class="xp-bar"
+        role="progressbar"
+        aria-label="次のレベルまでの経験値"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        id="xpBar"
+      >
+        <div class="xp-fill" id="xpFill"></div>
+      </div>
+
+      <p class="xp-message" id="xpMessage">
+        タスクを完了して経験値をためよう！
+      </p>
+    </section>
+
+    <div
+      class="level-up-message"
+      id="levelUpMessage"
+      role="status"
+      aria-live="polite"
+    >
+      LEVEL UP! おめでとう！
+    </div>
+
+    <!-- 季節のイラスト -->
+    <section class="season-banner january" id="seasonBanner">
+      <div class="season-picture" id="seasonPicture">🍊 🎍</div>
+      <h2 class="season-title" id="seasonTitle">1月・お正月</h2>
+      <p class="season-caption" id="seasonCaption">
+        新しい一年の始まり
+      </p>
+    </section>
+
+    <!-- カレンダー -->
+    <section>
+      <div class="calendar-header">
+        <button
+          class="month-button"
+          id="prevMonth"
+          aria-label="前の月"
+        >‹</button>
+
+        <h2 id="monthTitle">2026年12月</h2>
+
+        <button
+          class="month-button"
+          id="nextMonth"
+          aria-label="次の月"
+        >›</button>
+      </div>
+
+      <div class="calendar-grid" id="calendar">
+        <div class="weekday">日</div>
+        <div class="weekday">月</div>
+        <div class="weekday">火</div>
+        <div class="weekday">水</div>
+        <div class="weekday">木</div>
+        <div class="weekday">金</div>
+        <div class="weekday">土</div>
+      </div>
+    </section>
+
+    <!-- 選択した日のToDo -->
+    <section>
+      <h2 class="selected-date" id="selectedDate">
+        2026年12月15日のタスク
+      </h2>
+
+      <form class="todo-form" id="todoForm">
+        <input
+          type="text"
+          class="todo-input"
+          id="todoInput"
+          placeholder="やることを入力"
+          aria-label="やることを入力"
+          autocomplete="off"
+        >
+
+        <button type="submit" class="add-button">
+          追加
+        </button>
+      </form>
+
+      <div class="todo-list" id="todoList"></div>
+
+      <!-- 選択日の進捗 -->
+      <div class="progress-section">
+        <h3 class="progress-title">今日の達成度</h3>
+
+        <div
+          class="todo-progress"
+          role="progressbar"
+          aria-label="タスクの達成度"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          id="todoProgress"
+        >
+          <div
+            class="todo-progress-fill"
+            id="todoProgressFill"
+          ></div>
+        </div>
+
+        <p class="progress-count" id="progressCount">
+          0 / 0 完了
+        </p>
+      </div>
+
+      <p class="reward-note">
+        タスクを1つ完了すると10 XPゲット！
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // =========================
+    // 基本設定
+    // =========================
+
+    const XP_PER_TASK = 10;
+    const XP_PER_LEVEL = 100;
+
+    const STORAGE_KEY = "calendarTodos";
+    const PLAYER_STORAGE_KEY = "calendarPlayer";
+
+    const today = new Date();
+
+    let displayYear = today.getFullYear();
+    let displayMonth = today.getMonth();
+
+    let selectedDate = formatDate(today);
+
+    let todos = {};
+    let totalXP = 0;
+
+    // =========================
+    // HTML要素の取得
+    // =========================
+
+    const calendar = document.getElementById("calendar");
+    const monthTitle = document.getElementById("monthTitle");
+    const selectedDateTitle = document.getElementById("selectedDate");
+
+    const todoForm = document.getElementById("todoForm");
+    const todoInput = document.getElementById("todoInput");
+    const todoList = document.getElementById("todoList");
+
+    const progressFill = document.getElementById("todoProgressFill");
+    const progressCount = document.getElementById("progressCount");
+    const todoProgress = document.getElementById("todoProgress");
+
+    const levelNumber = document.getElementById("levelNumber");
+    const xpNumber = document.getElementById("xpNumber");
+    const totalXpElement = document.getElementById("totalXp");
+    const xpFill = document.getElementById("xpFill");
+    const xpBar = document.getElementById("xpBar");
+    const xpMessage = document.getElementById("xpMessage");
+    const levelUpMessage = document.getElementById("levelUpMessage");
+
+    // =========================
+    // 日付を文字列に変換
+    // =========================
+
+    function formatDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+
+      return `${year}-${month}-${day}`;
+    }
+
+    // =========================
+    // データの読み込み
+    // =========================
+
+    function loadData() {
+      try {
+        const savedTodos = localStorage.getItem(STORAGE_KEY);
+
+        if (savedTodos) {
+          const parsedTodos = JSON.parse(savedTodos);
+
+          if (
+            parsedTodos &&
+            typeof parsedTodos === "object" &&
+            !Array.isArray(parsedTodos)
+          ) {
+            todos = parsedTodos;
+          }
+        }
+      } catch (error) {
+        console.warn("タスクの読み込みに失敗しました。", error);
+        todos = {};
+      }
+
+      // 古い形式のタスクにも対応する
+      Object.keys(todos).forEach(date => {
+        if (!Array.isArray(todos[date])) {
+          todos[date] = [];
+          return;
+        }
+
+        todos[date] = todos[date].map((task, index) => {
+          if (typeof task === "string") {
+            return {
+              id: `${date}-${index}`,
+              text: task,
+              completed: false,
+              rewarded: false
+            };
+          }
+
+          return {
+            id: task.id || `${date}-${index}`,
+            text: String(task.text || ""),
+            completed: Boolean(task.completed),
+            rewarded: Boolean(task.rewarded)
+          };
+        });
+      });
+
+      try {
+        const savedPlayer = localStorage.getItem(PLAYER_STORAGE_KEY);
+
+        if (savedPlayer) {
+          const player = JSON.parse(savedPlayer);
+
+          if (
+            player &&
+            Number.isFinite(player.totalXP) &&
+            player.totalXP >= 0
+          ) {
+            totalXP = Math.floor(player.totalXP);
+          }
+        }
+      } catch (error) {
+        console.warn("経験値の読み込みに失敗しました。", error);
+        totalXP = 0;
+      }
+
+      // 以前から完了済みのタスクを再度報酬対象にしない
+      // 新しく追加したタスクは rewarded が false になる
+      saveData();
+    }
+
+    // =========================
+    // データの保存
+    // =========================
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+        localStorage.setItem(
+          PLAYER_STORAGE_KEY,
+          JSON.stringify({ totalXP: totalXP })
+        );
+      } catch (error) {
+        console.warn("データの保存に失敗しました。", error);
+      }
+    }
+
+    // =========================
+    // レベルと経験値の表示
+    // =========================
+
+    function updateLevelDisplay() {
+      const level = Math.floor(totalXP / XP_PER_LEVEL) + 1;
+      const currentLevelXP = totalXP % XP_PER_LEVEL;
+      const percentage = (currentLevelXP / XP_PER_LEVEL) * 100;
+
+      levelNumber.textContent = `Lv. ${level}`;
+      xpNumber.textContent =
+        `${currentLevelXP} / ${XP_PER_LEVEL} XP`;
+
+      totalXpElement.textContent = `累計 ${totalXP} XP`;
+
+      xpFill.style.width = `${percentage}%`;
+
+      xpBar.setAttribute("aria-valuenow", currentLevelXP);
+
+      const remainingXP = XP_PER_LEVEL - currentLevelXP;
+
+      xpMessage.textContent =
+        `次のレベルまであと ${remainingXP} XP！`;
+
+      if (currentLevelXP === 0) {
+        xpMessage.textContent = "次のレベルを目指そう！";
+      }
+    }
+
+    // =========================
+    // 経験値を獲得する
+    // =========================
+
+    function earnXP() {
+      const oldLevel = Math.floor(totalXP / XP_PER_LEVEL) + 1;
+
+      totalXP += XP_PER_TASK;
+
+      const newLevel = Math.floor(totalXP / XP_PER_LEVEL) + 1;
+
+      saveData();
+      updateLevelDisplay();
+
+      if (newLevel > oldLevel) {
+        showLevelUp(newLevel);
+      }
+    }
+
+    // =========================
+    // レベルアップ通知
+    // =========================
+
+    function showLevelUp(level) {
+      levelUpMessage.textContent =
+        `🎉 LEVEL UP! レベル ${level} になったよ！ 🎉`;
+
+      levelUpMessage.classList.add("show");
+
+      setTimeout(() => {
+        levelUpMessage.classList.remove("show");
+      }, 3500);
+    }
+
+    // =========================
+    // 季節のイラスト設定
+    // =========================
+
+    const seasons = [
+      {
+        name: "1月・お正月",
+        caption: "新しい一年の始まり",
+        picture: "🍊 🎍",
+        className: "january"
+      },
+      {
+        name: "2月・梅の花",
+        caption: "梅の花が咲く季節",
+        picture: "🌸 🌿",
+        className: "february"
+      },
+      {
+        name: "3月・ひな祭り",
+        caption: "ひな人形で春をお祝い",
+        picture: "🎎 🌸",
+        className: "march"
+      },
+      {
+        name: "4月・桜",
+        caption: "桜が咲く春の季節",
+        picture: "🌸 🌷",
+        className: "april"
+      },
+      {
+        name: "5月・こどもの日",
+        caption: "空を泳ぐ鯉のぼり",
+        picture: "🎏 ☁️",
+        className: "may"
+      },
+      {
+        name: "6月・紫陽花",
+        caption: "雨の日に咲く紫陽花",
+        picture: "🪻 ☔",
+        className: "june"
+      },
+      {
+        name: "7月・七夕",
+        caption: "星に願いを込めて",
+        picture: "🎋 ⭐",
+        className: "july"
+      },
+      {
+        name: "8月・ひまわり",
+        caption: "夏の日差しとひまわり",
+        picture: "🌻 ☀️",
+        className: "august"
+      },
+      {
+        name: "9月・お月見",
+        caption: "きれいな月を眺めよう",
+        picture: "🌕 🐇",
+        className: "september"
+      },
+      {
+        name: "10月・紅葉",
+        caption: "秋色に染まる景色",
+        picture: "🍁 🍂",
+        className: "october"
+      },
+      {
+        name: "11月・焼き芋",
+        caption: "ほくほく焼き芋の季節",
+        picture: "🍠 🍂",
+        className: "november"
+      },
+      {
+        name: "12月・クリスマス",
+        caption: "楽しいクリスマス",
+        picture: "🎄 ❄️",
+        className: "december"
+      }
+    ];
+
+    // =========================
+    // 季節の表示を切り替える
+    // =========================
+
+    function displaySeason(month) {
+      const season = seasons[month];
+
+      const banner = document.getElementById("seasonBanner");
+
+      banner.className = `season-banner ${season.className}`;
+
+      document.getElementById("seasonPicture").textContent =
+        season.picture;
+
+      document.getElementById("seasonTitle").textContent =
+        season.name;
+
+      document.getElementById("seasonCaption").textContent =
+        season.caption;
+    }
+
+    // =========================
+    // カレンダーを表示する
+    // =========================
+
+    function renderCalendar() {
+      monthTitle.textContent =
+        `${displayYear}年${displayMonth + 1}月`;
+
+      displaySeason(displayMonth);
+
+      // 曜日表示を残して日付部分を作り直す
+      calendar.innerHTML = `
+        <div class="weekday">日</div>
+        <div class="weekday">月</div>
+        <div class="weekday">火</div>
+        <div class="weekday">水</div>
+        <div class="weekday">木</div>
+        <div class="weekday">金</div>
+        <div class="weekday">土</div>
+      `;
+
+      const firstDay = new Date(displayYear, displayMonth, 1);
+      const lastDay = new Date(displayYear, displayMonth + 1, 0);
+
+      const startDay = firstDay.getDay();
+      const daysInMonth = lastDay.getDate();
+
+      // 前の月の日付
+      const previousMonthLastDay =
+        new Date(displayYear, displayMonth, 0).getDate();
+
+      for (let i = 0; i < startDay; i++) {
+        const dayNumber = previousMonthLastDay - startDay + i + 1;
+
+        const button = document.createElement("button");
+        button.className = "day other-month";
+        button.textContent = dayNumber;
+        button.type = "button";
+
+        const date = new Date(displayYear, displayMonth - 1, dayNumber);
+        button.addEventListener("click", () => {
+          changeSelectedDate(date);
+        });
+
+        calendar.appendChild(button);
+      }
+
+      // 今月の日付
+      for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(displayYear, displayMonth, day);
+        const dateString = formatDate(date);
+
+        const button = document.createElement("button");
+        button.className = "day";
+        button.textContent = day;
+        button.type = "button";
+
+        if (dateString === formatDate(today)) {
+          button.classList.add("today");
+        }
+
+        if (dateString === selectedDate) {
+          button.classList.add("selected");
+        }
+
+        if (todos[dateString] && todos[dateString].length > 0) {
+          button.classList.add("has-todo");
+        }
+
+        button.setAttribute(
+          "aria-label",
+          `${displayMonth + 1}月${day}日`
+        );
+
+        button.addEventListener("click", () => {
+          changeSelectedDate(date);
+        });
+
+        calendar.appendChild(button);
+      }
+
+      // 次の月の日付でカレンダーを埋める
+      const totalCells = startDay + daysInMonth;
+      const remainingCells = totalCells % 7 === 0
+        ? 0
+        : 7 - (totalCells % 7);
+
+      for (let day = 1; day <= remainingCells; day++) {
+        const button = document.createElement("button");
+        button.className = "day other-month";
+        button.textContent = day;
+        button.type = "button";
+
+        const date = new Date(displayYear, displayMonth + 1, day);
+
+        button.addEventListener("click", () => {
+          changeSelectedDate(date);
+        });
+
+        calendar.appendChild(button);
+      }
+    }
+
+    // =========================
+    // 選択日を変更する
+    // =========================
+
+    function changeSelectedDate(date) {
+      selectedDate = formatDate(date);
+
+      displayYear = date.getFullYear();
+      displayMonth = date.getMonth();
+
+      renderCalendar();
+      renderTodos();
+    }
+
+    // =========================
+    // 前の月・次の月
+    // =========================
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      displayMonth--;
+
+      if (displayMonth < 0) {
+        displayMonth = 11;
+        displayYear--;
+      }
+
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      displayMonth++;
+
+      if (displayMonth > 11) {
+        displayMonth = 0;
+        displayYear++;
+      }
+
+      renderCalendar();
+    });
+
+    // =========================
+    // タスクを追加する
+    // =========================
+
+    todoForm.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const text = todoInput.value.trim();
+
+      // 空白だけの場合は追加しない
+      if (text === "") {
+        todoInput.focus();
+        return;
+      }
+
+      if (!todos[selectedDate]) {
+        todos[selectedDate] = [];
+      }
+
+      const newTodo = {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        text: text,
+        completed: false,
+        rewarded: false
+      };
+
+      todos[selectedDate].push(newTodo);
+
+      saveData();
+      renderTodos();
+      renderCalendar();
+
+      todoInput.value = "";
+      todoInput.focus();
+    });
+
+    // =========================
+    // タスク一覧を表示する
+    // =========================
+
+    function renderTodos() {
+      todoList.innerHTML = "";
+
+      const dateParts = selectedDate.split("-");
+
+      selectedDateTitle.textContent =
+        `${Number(dateParts[0])}年${Number(dateParts[1])}月${Number(dateParts[2])}日のタスク`;
+
+      const tasks = todos[selectedDate] || [];
+
+      if (tasks.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-message";
+        empty.textContent = "タスクはまだありません。追加してみよう！";
+
+        todoList.appendChild(empty);
+      }
+
+      tasks.forEach(task => {
+        const item = document.createElement("div");
+        item.className = "todo-item";
+
+        if (task.completed) {
+          item.classList.add("completed");
+        }
+
+        // チェックボックス
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.setAttribute("aria-label", `${task.text}を完了にする`);
+
+        checkbox.addEventListener("change", () => {
+          const wasCompleted = task.completed;
+
+          task.completed = checkbox.checked;
+
+          // 初めて完了したときだけ経験値を獲得
+          if (
+            !wasCompleted &&
+            task.completed &&
+            !task.rewarded
+          ) {
+            task.rewarded = true;
+            earnXP();
+          }
+
+          saveData();
+          renderTodos();
+          renderCalendar();
+        });
+
+        // タスクの文字
+        const text = document.createElement("span");
+        text.className = "todo-text";
+
+        // textContentを使い安全に表示する
+        text.textContent = task.text;
+
+        // 削除ボタン
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "削除";
+        deleteButton.type = "button";
+        deleteButton.setAttribute(
+          "aria-label",
+          `${task.text}を削除`
+        );
+
+        deleteButton.addEventListener("click", () => {
+          todos[selectedDate] = todos[selectedDate].filter(
+            item => item.id !== task.id
+          );
+
+          saveData();
+          renderTodos();
+          renderCalendar();
+        });
+
+        item.appendChild(checkbox);
+        item.appendChild(text);
+        item.appendChild(deleteButton);
+
+        todoList.appendChild(item);
+      });
+
+      updateProgress(tasks);
+    }
+
+    // =========================
+    // タスクの達成度を表示する
+    // =========================
+
+    function updateProgress(tasks) {
+      const total = tasks.length;
+      const completed = tasks.filter(task => task.completed).length;
+
+      const percentage = total === 0
+        ? 0
+        : (completed / total) * 100;
+
+      progressFill.style.width = `${percentage}%`;
+
+      progressCount.textContent =
+        `${completed} / ${total} 完了`;
+
+      todoProgress.setAttribute(
+        "aria-valuenow",
+        Math.round(percentage)
+      );
+    }
+
+    // =========================
+    // アプリの初期表示
+    // =========================
+
+    loadData();
+    updateLevelDisplay();
+    renderCalendar();
+    renderTodos();
+  </script>
+</body>
+</html>
